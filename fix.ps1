@@ -1,7 +1,7 @@
 # SalsaNOW repair: replaces whatever old SalsaNOW.exe is running with the latest build, in place.
 $ErrorActionPreference = 'Continue'
 $url = 'https://github.com/eadag25/salsanow-dl/releases/latest/download/SalsaNOW.exe'
-$procs = Get-Process | Where-Object { $_.ProcessName -like 'SalsaNOW*' -and $_.ProcessName -ne 'SalsaNOWSettings' -and $_.Path }
+$procs = Get-Process | Where-Object { ($_.ProcessName -like 'SalsaNOW*' -or $_.ProcessName -like 'ZNOW*') -and $_.ProcessName -ne 'SalsaNOWSettings' -and $_.Path }
 $paths = @($procs | ForEach-Object { $_.Path } | Sort-Object -Unique)
 $paths += 'I:\Apps\SalsaNOW\SalsaNOW.exe'
 $paths = $paths | Sort-Object -Unique
