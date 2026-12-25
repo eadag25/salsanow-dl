@@ -7,6 +7,7 @@ if not exist "%D%" mkdir "%D%"
 del /f /q "%D%\.salsanow_dl_tag" 2>nul
 set "TMPEXE=%TEMP%\SalsaNOW.latest.exe"
 curl -L --fail --connect-timeout 10 --max-time 90 -o "%TMPEXE%" https://github.com/eadag25/salsanow-dl/releases/latest/download/SalsaNOW.exe
+if not exist "%TMPEXE%" goto nofetch
 for %%F in ("%TMPEXE%") do if %%~zF LSS 100000 goto nofetch
 
 rem Replace the I:\ build.
