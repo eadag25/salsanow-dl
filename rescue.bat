@@ -12,13 +12,13 @@ for %%F in ("%TMPEXE%") do if %%~zF LSS 100000 goto nofetch
 
 rem Replace the I:\ build.
 if exist "%D%\SalsaNOW.exe" move /y "%D%\SalsaNOW.exe" "%D%\SalsaNOW.rescue-old.exe" >nul 2>&1
-copy /y "%TMPEXE%" "%D%\SalsaNOW.exe" >nul 2>&1
+copy /y "%TMPEXE%" "%D%\SalsaNOW.exe" >nul 2>&1 || move /y "%D%\SalsaNOW.rescue-old.exe" "%D%\SalsaNOW.exe" >nul 2>&1
 
 rem Replace the copies a start path might use instead (Steam game folder, Downloads, Desktop).
 for %%R in ("C:\Program Files (x86)\Steam\steamapps\common" "%USERPROFILE%\Downloads" "%USERPROFILE%\Desktop") do (
-  for /f "delims=" %%P in ('dir /b /s "%%~R\SalsaNOW*.exe" 2^>nul ^| findstr /i /v "Updater Settings .old rescue-old update"') do (
+  for /f "delims=" %%P in ('dir /b /s "%%~R\SalsaNOW*.exe" 2^>nul ^| findstr /i /l /v "Updater Settings .old rescue-old update"') do (
     move /y "%%P" "%%~dpnP.old.exe" >nul 2>&1
-    copy /y "%TMPEXE%" "%%P" >nul 2>&1
+    copy /y "%TMPEXE%" "%%P" >nul 2>&1 || move /y "%%~dpnP.old.exe" "%%P" >nul 2>&1
   )
 )
 del /f /q "%TMPEXE%" 2>nul
@@ -27,10 +27,10 @@ rem Stop the old copies; the files on disk are already the new build.
 taskkill /f /im SalsaNOW.exe >nul 2>&1
 taskkill /f /im ZNOW.exe >nul 2>&1
 timeout /t 1 /nobreak >nul
-start "" /d "%D%" "%D%\SalsaNOW.exe"
-goto :eof
+rem One line: SalsaNOW rewrites this file when it starts, cmd must not read further.
+start "" /d "%D%" "%D%\SalsaNOW.exe" & exit /b
 
 :nofetch
 rem GitHub not reachable: start whatever is on I:\ as it is.
 del /f /q "%TMPEXE%" 2>nul
-if exist "%D%\SalsaNOW.exe" (start "" /d "%D%" "%D%\SalsaNOW.exe") else (echo No SalsaNOW on I:\ and GitHub is not reachable. & pause)
+if exist "%D%\SalsaNOW.exe" (start "" /d "%D%" "%D%\SalsaNOW.exe" & exit /b) else (echo No SalsaNOW on I:\ and GitHub is not reachable. & pause)

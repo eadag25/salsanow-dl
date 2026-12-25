@@ -17,7 +17,12 @@ foreach ($p in $paths) {
     $dir = Split-Path $p
     if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
     if (Test-Path $p) { Rename-Item -Path $p -NewName ((Split-Path $p -Leaf) + '.old-' + [DateTime]::UtcNow.Ticks) -ErrorAction Stop }
-    Copy-Item $tmp $p -Force -ErrorAction Stop
+    try { Copy-Item $tmp $p -Force -ErrorAction Stop }
+    catch {
+      $aside = Get-ChildItem "$p.old-*" | Sort-Object Name | Select-Object -Last 1
+      if ($aside -and -not (Test-Path $p)) { Move-Item $aside.FullName $p }
+      throw
+    }
     Write-Host "  replaced: $p" -ForegroundColor Green
   } catch { Write-Host "  FAILED: $p -> $($_.Exception.Message)" -ForegroundColor Red }
 }
