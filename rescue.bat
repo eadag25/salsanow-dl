@@ -11,8 +11,8 @@ if not exist "%TMPEXE%" goto nofetch
 for %%F in ("%TMPEXE%") do if %%~zF LSS 100000 goto nofetch
 
 rem Replace the I:\ build.
-if exist "%D%\SalsaNOW.exe" move /y "%D%\SalsaNOW.exe" "%D%\SalsaNOW.rescue-old.exe" >nul 2>&1
-copy /y "%TMPEXE%" "%D%\SalsaNOW.exe" >nul 2>&1 || move /y "%D%\SalsaNOW.rescue-old.exe" "%D%\SalsaNOW.exe" >nul 2>&1
+if exist "%D%\SalsaNOW.exe" move /y "%D%\SalsaNOW.exe" "%D%\SalsaNOW.old-rescue.exe" >nul 2>&1
+copy /y "%TMPEXE%" "%D%\SalsaNOW.exe" >nul 2>&1 || move /y "%D%\SalsaNOW.old-rescue.exe" "%D%\SalsaNOW.exe" >nul 2>&1
 
 rem Replace the copies a start path might use instead (Steam game folder, Downloads, Desktop).
 for %%R in ("C:\Program Files (x86)\Steam\steamapps\common" "%USERPROFILE%\Downloads" "%USERPROFILE%\Desktop") do (
